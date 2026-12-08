@@ -73,7 +73,13 @@ class UpdateService {
   }
 
   static List<int> _numbers(String value) {
-    final parts = value.replaceFirst(RegExp(r'^v'), '').split(RegExp(r'[.+-]'));
-    return List<int>.generate(3, (i) => int.tryParse(parts[i]) ?? 0);
+    final parts = value
+        .trim()
+        .replaceFirst(RegExp(r'^v', caseSensitive: false), '')
+        .split(RegExp(r'[.+-]'));
+    return List<int>.generate(
+      3,
+      (i) => i < parts.length ? (int.tryParse(parts[i]) ?? 0) : 0,
+    );
   }
 }
