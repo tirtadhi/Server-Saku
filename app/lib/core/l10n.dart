@@ -668,6 +668,8 @@ abstract final class L10n {
       'Perintah ini terlalu berisiko dan diblokir.',
       'This command is too risky and was blocked.'),
     'ai.commandCopy': ('Salin perintah', 'Copy command'),
+    'ai.commandEdit': ('Ubah', 'Edit'),
+    'ai.commandEditTitle': ('Ubah perintah', 'Edit command'),
     'ai.quickTitle': ('Coba cepat', 'Quick start'),
     'ai.quick.disk': ('Disk penuh', 'Disk full'),
     'ai.quickPrompt.disk': (

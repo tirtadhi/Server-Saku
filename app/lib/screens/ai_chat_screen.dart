@@ -376,7 +376,39 @@ class _CommandCard extends StatelessWidget {
 
   final _CommandProposal proposal;
   final bool dark;
-  final VoidCallback onRun;
+  final ValueChanged<String> onRun;
+
+  Future<void> _editAndRun(BuildContext context) async {
+    final controller = TextEditingController(text: proposal.command);
+    final edited = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(L10n.t('ai.commandEditTitle')),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 5,
+          style: _codeStyle(dark).copyWith(fontSize: 12),
+          decoration: const InputDecoration(border: OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(L10n.t('common.cancel')),
+          ),
+          FilledButton.icon(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            icon: const Icon(Icons.play_arrow_rounded, size: 16),
+            label: Text(L10n.t('ai.commandRun')),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (edited != null && edited.isNotEmpty) onRun(edited);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -464,21 +496,37 @@ class _CommandCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton.icon(
-              onPressed: onRun,
-              icon: const Icon(Icons.play_arrow_rounded, size: 16),
-              label: Text(L10n.t('ai.commandRun')),
-              style: FilledButton.styleFrom(
-                backgroundColor: color,
-                foregroundColor: Palette.ink,
-                minimumSize: const Size(0, 34),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                textStyle: const TextStyle(
-                    fontSize: 11, fontWeight: FontWeight.w800),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _editAndRun(context),
+                icon: const Icon(Icons.edit_rounded, size: 15),
+                label: Text(L10n.t('ai.commandEdit')),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: dark ? Palette.cream : Palette.ink,
+                  side: BorderSide(color: color),
+                  minimumSize: const Size(0, 34),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  textStyle: const TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.w700),
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                onPressed: () => onRun(proposal.command),
+                icon: const Icon(Icons.play_arrow_rounded, size: 16),
+                label: Text(L10n.t('ai.commandRun')),
+                style: FilledButton.styleFrom(
+                  backgroundColor: color,
+                  foregroundColor: Palette.ink,
+                  minimumSize: const Size(0, 34),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  textStyle: const TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -531,7 +579,7 @@ Widget _assistantMarkdown(
           nodes.add(_CommandCard(
             proposal: proposal,
             dark: dark,
-            onRun: () => onRun(proposal.command),
+            onRun: onRun,
           ));
         } else {
           nodes.add(_CodeBlock(code.join('\n'), language, dark: dark));
@@ -651,7 +699,7 @@ Widget _assistantMarkdown(
       nodes.add(_CommandCard(
         proposal: proposal,
         dark: dark,
-        onRun: () => onRun(proposal.command),
+        onRun: onRun,
       ));
     } else {
       nodes.add(_CodeBlock(code.join('\n'), language, dark: dark));
